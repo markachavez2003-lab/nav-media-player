@@ -1,5 +1,5 @@
 // MusicPlayer: the media half of the dashboard.
-
+import { useState } from "react"
 
 function MusicPlayer() {
     
@@ -8,15 +8,22 @@ function MusicPlayer() {
         artist: {name: 'Some artist'},
         album: {cover_medium: 'https://placehold.co/250x250'}
     }
+
+    const [query, setQuery] = useState('')
+     function searchHandler(e) {
+        e.preventDefault()
+        console.log('Searching for:', query)
+    }
     
     return (
         <div className="bg-neutral-900 rounded-2xl p-4">
-            <form className="flex gap-2">
-                <input className="w-full rounded-lg bg-neutral-800 px-3 py-2" placeholder="Search Songs"/>
+
+            <form onSubmit={searchHandler} className="flex gap-2">
+                <input className="w-full rounded-lg bg-neutral-800 px-3 py-2" placeholder="Search Songs" value={query} onChange={(e) => setquery(e.target.value)}/>
                 <button>Search</button>
             </form>
             
-            <img className="flex justify-center gap-6 text-3xl mt-4" src={track.album.cover_medium} alt={track.title} />
+            <img className="w-full max-w-64 mx-auto rounded-xl my-4" src={track.album.cover_medium} alt={track.title} />
             <p>{track.title}</p>
             <p>{track.artist.name}</p>
 
@@ -25,21 +32,18 @@ function MusicPlayer() {
             </div>
             
             <div className="flex justify-center gap-6 text-3xl mt-4">
-                <form>
-                    <button>⏮</button>
-                    <button>▶</button>
-                    <button>⏭</button>
+                
+                <button>⏮</button>
+                <button>▶</button>
+                <button>⏭</button>
                     
-                </form>
             </div>
-
-            
-            
-
             
         </div>
 
     )
+
+   
 }
 
 export default MusicPlayer
