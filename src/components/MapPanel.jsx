@@ -11,10 +11,10 @@ function MapPanel() {
 
     const containerRef = useRef(null)
     const mapRef = useRef(null)
-    const starting=useState(null)
+
     const [query, setQuery] = useState('')
     const [results, setResults] = useState([])
-    const [routeInfo, SetRouteInfo] = useState(null)
+    const [routeInfo, setRouteInfo] = useState(null)
     const [userLocation, setuserLocation] = useState([-117.885, 33.882])
 
 
@@ -47,12 +47,33 @@ function MapPanel() {
         const places = await geocode(query, userLocation)
         setResults(places)
     }
+
+    async function chooseDestination(place){
+        const dest = place.geometry.coordinates
+        const route = await getRoute(userLocation, dest)
+        const map = mapRef.current
+        const data ={type: 'Feature', geometry: route.geometry}
+        if (map.getSource('route')){
+            
+            map.getSource('route').setData(data)
+        }
+        else{
+            map.addSource('route', {type: 'geojson', data})
+            map.addLayer({
+                id: 'route', type: 'line', source: 'route', paint: {'line-color': 'blue', 'line-width': 5},
+            })
+        }
+        map.fitBounds([userLocation, dest], { padding: 60 })
+        setRouteInfo({ miles: route.distance / 1609, minutes: route.duration / 60 })
+        setResults([])
+    }
+
     return (
     <div className="lg:col-span-2 flex flex-col gap-2">
         
         <form onSubmit={searchHandler} className="flex gap-2">
-            <input className="w-full rounded-lg bg-neutral-800 px-3 py-2" placeholder="Search Songs" value={query} onChange={(e) => setQuery(e.target.value)}/>
-            <button>Search Destination</button>
+            <input className="w-full rounded-lg bg-neutral-800 px-3 py-2" placeholder="Search Destination" value={query} onChange={(e) => setQuery(e.target.value)}/>
+            <button className="shrink-0 bg-green-600 rounded-lg px-4">Search</button>
         </form>
             
         <ul>
@@ -63,7 +84,14 @@ function MapPanel() {
                     </button>
                 </li>
             ))}
-        </ul>
+           
+        </ul> 
+        
+        {routeInfo && (
+            <p className="text-sm text-neutral-300">
+                {routeInfo.miles.toFixed(1)} mi -{Math.round(routeInfo.minutes)} min
+            </p>
+        )}
 
         <div ref={containerRef} className="h-[60vh] lg:h-[calc(100vh-6rem)] rounded-2xl" />
     </div>
