@@ -3,6 +3,7 @@
 // <MapPanel /> and <MusicPlayer /> once you've built them.
 import MusicPlayer from './components/MusicPlayer.jsx'
 
+
 function App() {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 p-4">

@@ -1,25 +1,30 @@
 // MusicPlayer: the media half of the dashboard.
 import { useState } from "react"
+import getMusic from '../api/deezer.js'
 
+const placeholderTrack = {
+    title: 'Song 1', artist: {name: 'Some artist'}, album: {cover_medium: 'https://placehold.co/250x250'}
+}
 function MusicPlayer() {
+    const [tracks, setTracks] = useState([])
+    const [currentIndex, setCurrentIndex] = useState(0)
+    const [query, setQuery] = useState('')
+
+    const track = tracks[currentIndex] ?? placeholderTrack
     
-    const track = {
-        title: 'Song 1',
-        artist: {name: 'Some artist'},
-        album: {cover_medium: 'https://placehold.co/250x250'}
+    async function searchHandler(e) {
+        e.preventDefault()
+        const results = await getMusic(query)
+        setTracks(results)
+        setCurrentIndex(0)
     }
 
-    const [query, setQuery] = useState('')
-     function searchHandler(e) {
-        e.preventDefault()
-        console.log('Searching for:', query)
-    }
-    
+
     return (
         <div className="bg-neutral-900 rounded-2xl p-4">
 
             <form onSubmit={searchHandler} className="flex gap-2">
-                <input className="w-full rounded-lg bg-neutral-800 px-3 py-2" placeholder="Search Songs" value={query} onChange={(e) => setquery(e.target.value)}/>
+                <input className="w-full rounded-lg bg-neutral-800 px-3 py-2" placeholder="Search Songs" value={query} onChange={(e) => setQuery(e.target.value)}/>
                 <button>Search</button>
             </form>
             
